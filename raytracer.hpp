@@ -70,8 +70,7 @@ bool intersectPlane(const Ray& ray, const Plane& plane, const std::vector<Vec3f>
 
 bool intersectSphere(const Ray& ray, const Sphere& sphere, const std::vector<Vec3f>& vertices, HitRecord& hitRecord);
 
-float findDet(const float& a, const float& b, const float& c, const float& d, const float& e,
-            const float& f, const float& g, const float& h, const float& i);
+float findDet(float a, float b, float c, float d, float e, float f, float g, float h, float i);
 
 bool intersectTriangle(const Ray& ray, const Triangle& triangle, const std::vector<Vec3f>& vertices, const bool& isShadowRay, HitRecord& hitRecord);
 
@@ -96,4 +95,16 @@ Vec4f normalize(const Vec4f& v);
 Vec4f multiplyVec4(const Matrix4x4& M1, const Vec4f& v);
 
 Vec4f perspectiveDivide(Vec4f& v);
+
+Vec3f computeBarycentric(float x, float y, const Triangle& triangle, const std::vector<Vec3f>& vertices, float &alpha, float &beta, float &gamma);
+
+float interpolateThatHoe(float f0, float f1, float interpolationParameter);
+
+Vec3f interpolateThatHoe(const Vec3f& v0, const Vec3f& v1, float interpolationParameter);
+
+Matrix4x4 buildOrthographicMatrix(const Camera& camera);
+
+Matrix4x4 buildPerspectiveMatrix(const Camera& camera);
+
+Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float xmax);
 #endif

@@ -78,8 +78,14 @@ bool intersectSphere(const Ray& ray, const Sphere& sphere, const std::vector<Vec
     return false;
 }
 
-float findDet(const float& a, const float& b, const float& c, const float& d, const float& e,
-            const float& f, const float& g, const float& h, const float& i){
+
+/*
+   | a, d, g |
+   | b, e, h |
+   | c, f, i |
+*/
+
+float findDet(float a, float b, float c, float d, float e, float f, float g, float h, float i){
                 return a*(e*i-h*f)+b*(g*f-d*i)+c*(d*h-e*g);
 }
 
@@ -134,6 +140,101 @@ bool intersectTriangle(const Ray& ray, const Triangle& triangle, const std::vect
         return true;
     }
     return false;
+}
+
+
+Vec4f perspectiveDivide(Vec4f& v){
+    Vec4f vector4;
+    float w = v.vector[3];
+    if (w < 1e-15f) {return vector4;}
+    vector4.vector[0] = v.vector[0]/w; vector4.vector[1] = v.vector[1]/w; vector4.vector[2] = v.vector[2]/w; vector4.vector[3] = v.vector[3]/w;
+    return vector4;
+}
+
+Vec3f computeBarycentric(float x, float y, const Triangle& triangle, const std::vector<Vec3f>& vertices, float &alpha, float &beta, float &gamma){
+    Vec3f vector;
+    
+    float x1 = vertices[triangle.v0].x;
+    float x2 = vertices[triangle.v1].x;
+    float x3 = vertices[triangle.v2].x;
+    float y1 = vertices[triangle.v0].y;
+    float y2 = vertices[triangle.v1].y;
+    float y3 = vertices[triangle.v2].y;
+
+    float det = (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
+    
+    if(std::fabs(det) < 1e-15f){
+        vector.x = 0.0f; vector.y = 0.0f; vector.z = 0.0f;
+        return vector;
+    }
+
+    alpha = ((y2 - y3) * (x - x3) + (x3 - x2) * (y - y3))/det;
+    beta = ((y3 - y1) * (x - x3) + (x1 - x3) * (y - y3))/det;
+    gamma = 1 - alpha - beta;
+    vector.x = alpha; vector.y = beta; vector.z = gamma;
+    return vector;
+}
+
+float interpolateThatHoe(float f0, float f1, float interpolationParameter){
+    return (1 - interpolationParameter) * f0 + interpolationParameter * f1;
+}
+
+
+Vec3f interpolateThatHoe(const Vec3f& v0, const Vec3f& v1, float interpolationParameter){
+    Vec3f vector;
+    vector.x = (1 - interpolationParameter) * v0.x + interpolationParameter * v1.x;
+    vector.y = (1 - interpolationParameter) * v0.y + interpolationParameter * v1.y;
+    vector.z = (1 - interpolationParameter) * v0.z + interpolationParameter * v1.z;
+    return vector;
+}
+
+Matrix4x4 buildOrthographicMatrix(const Camera& camera){
+    Matrix4x4 Morth;
+    /*
+    * uncomment when new scene_io is ready
+    Morth.matrix[0][0] = 2/(camera.r - camera.l);
+    Morth.matrix[1][1] = 2/(camera.t - camera.b);
+    Morth.matrix[2][2] = -2/(camera.f - camera.n);
+    Morth.matrix[3][3] = 1;
+    Morth.matrix[0][3] = -(camera.r + camera.l) / (camera.r - camera.l);
+    Morth.matrix[1][3] = -(camera.t + camera.b) / (camera.t - camera.b);
+    Morth.matrix[2][3] = -(camera.f + camera.n) / (camera.f - camera.n);
+    */
+   return Morth;
+}
+
+Matrix4x4 buildPerspectiveMatrix(const Camera& camera){
+    Matrix4x4 Mper;
+    /*
+    * uncomment when new scene_io is ready
+    Mper.matrix[0][0] = 2 * n/(camera.r - camera.l);
+    Mper.matrix[1][1] = 2 * n/(camera.t - camera.b);
+    Mper.matrix[2][2] = -(camera.f + camera.n)/(camera.f - camera.n);
+    Mper.matrix[0][2] = (camera.r + camera.l) / (camera.r - camera.l);
+    Mper.matrix[1][2] = (camera.t + camera.b) / (camera.t - camera.b);
+    Mper.matrix[2][3] = -2 * camera.f * camera.n / (camera.f - camera.n);
+    Mper.matrix[3][2] = -1;
+    */
+   return Mper;
+}
+
+Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float xmax){
+    Matrix4x4 Mvp;
+    /*
+    * uncomment when new scene_io is ready
+    ///Just in case
+    float nx = static_cast<float>(camera.horRes);
+    float ny = static_cast<float>(camera.verRes);
+    
+    Mvp.matrix[0][0] = nx/2;
+    Mvp.matrix[1][1] = ny/2;
+    Mvp.matrix[2][2] = 1/2;
+    Mvp.matrix[3][3] = 1;
+    Mvp.matrix[0][3] = (nx - 1) / 2;
+    Mvp.matrix[1][3] = (ny - 1) / 2;
+    Mvp.matrix[2][3] = 1/2;
+    */
+    return Mvp;
 }
 
 bool intersectCylinder(const Ray& ray, const Cylinder& cylinder, const std::vector<Vec3f>& vertices, HitRecord& hitRecord){

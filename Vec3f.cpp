@@ -80,14 +80,6 @@ Vec4f multiplyVec4(const Matrix4x4& M1, const Vec4f& v){
     return result;
 }
 
-Vec4f perspectiveDivide(Vec4f& v){
-    Vec4f vector4;
-    float w = v.vector[3];
-    if (w < 1e-15f) {return vector4;}
-    vector4.vector[0] = v.vector[0]/w; vector4.vector[1] = v.vector[1]/w; vector4.vector[2] = v.vector[2]/w; vector4.vector[3] = v.vector[3]/w;
-    return vector4;
-}
-
 
 Vec3f cross(Vec3f v, Vec3f u){
     Vec3f vector;
