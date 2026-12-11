@@ -218,7 +218,7 @@ Matrix4x4 buildPerspectiveMatrix(const Camera& camera){
    return Mper;
 }
 
-Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float xmax){
+Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float ymin){
     Matrix4x4 Mvp;
     /*
     * uncomment when new scene_io is ready
@@ -230,8 +230,8 @@ Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float xmax){
     Mvp.matrix[1][1] = ny/2;
     Mvp.matrix[2][2] = 1/2;
     Mvp.matrix[3][3] = 1;
-    Mvp.matrix[0][3] = (nx - 1) / 2;
-    Mvp.matrix[1][3] = (ny - 1) / 2;
+    Mvp.matrix[0][3] = (nx - 1) / 2 + xmin;
+    Mvp.matrix[1][3] = (ny - 1) / 2 + ymin;
     Mvp.matrix[2][3] = 1/2;
     */
     return Mvp;

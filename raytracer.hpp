@@ -106,5 +106,5 @@ Matrix4x4 buildOrthographicMatrix(const Camera& camera);
 
 Matrix4x4 buildPerspectiveMatrix(const Camera& camera);
 
-Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float xmax);
+Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float ymin);
 #endif
