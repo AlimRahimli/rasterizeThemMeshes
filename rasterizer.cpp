@@ -21,6 +21,34 @@ int clampAndTruncate(int channel)
     return channel;
 }
 
+bool clipTest(float p, float q, float& tE, float& tL)
+{
+    if(p == 0.0f) return q >= 0.0f; // parallel to the plane
+
+    float t = q / p;
+    if(p < 0.0f) // potentially entering
+    {
+        if(t > tL) return false;
+        if(t > tE) tE = t;
+    }
+    else
+    {
+        if(t < tE) return false;
+        if(t < tL) tL = t;
+    }
+}
+
+RasterVertex lerpVertex(const RasterVertex& a, const RasterVertex& b, float t)
+{
+    RasterVertex out;
+    out.pos.vector[0] = a.pos.vector[0] + t * (b.pos.vector[0] - a.pos.vector[0]);
+    out.pos.vector[1] = a.pos.vector[1] + t * (b.pos.vector[1] - a.pos.vector[1]);
+    out.pos.vector[2] = a.pos.vector[2] + t * (b.pos.vector[2] - a.pos.vector[2]);
+    out.pos.vector[4] = 1.0f;
+    out.color = (1.0f - t) * a.color + t * b.color;
+    return out;
+}
+
 Framebuffer::Framebuffer(int width, int height, const Vec3i& backgroundColor)
     : colorBuffer((long)width * height),
       depthBuffer((long)width * height)
@@ -132,4 +160,45 @@ void drawLine(Framebuffer& fb, const RasterVertex& v0, const RasterVertex& v1)
             }
         }
     }
+}
+
+bool clipLineNDC(RasterVertex& v0, RasterVertex& v1)
+{
+    float x0 = v0.pos.vector[0];
+    float y0 = v0.pos.vector[1];
+    float z0 = v0.pos.vector[2];
+
+    float dx = v1.pos.vector[0] - x0;
+    float dy = v1.pos.vector[1] - y0;
+    float dz = v1.pos.vector[2] - z0;
+
+    float tE = 0.0f;
+    float tL = 1.0f;
+
+    if (!clipTest(-dx, x0 + 1.0f, tE, tL)) return false; // left   (x >= -1)
+    if (!clipTest( dx, 1.0f - x0, tE, tL)) return false; // right  (x <= +1)
+    if (!clipTest(-dy, y0 + 1.0f, tE, tL)) return false; // bottom (y >= -1)
+    if (!clipTest( dy, 1.0f - y0, tE, tL)) return false; // top    (y <= +1)
+    if (!clipTest(-dz, z0 + 1.0f, tE, tL)) return false; // near   (z >= -1)
+    if (!clipTest( dz, 1.0f - z0, tE, tL)) return false; // far    (z <= +1)
+
+    RasterVertex org0 = v0;
+    RasterVertex org1 = v1;
+
+    if(tE > 0.0f)
+        v0 = lerpVertex(org0, org1, tE);
+    if(tL < 0.1f)
+        v1 = lerpVertex(org0, org1, tL);
+
+    return true;
+}
+
+void clipAndDrawEdge(Framebuffer& fb, RasterVertex v0, RasterVertex v1, const Matrix4x4& viewport)
+{
+    if(!clipLineNDC(v0, v1)) return;
+
+    v0.pos = multiplyVec4(viewport, v0.pos);
+    v1.pos = multiplyVec4(viewport, v1.pos);
+
+    drawLine(fb, v0, v1);
 }
