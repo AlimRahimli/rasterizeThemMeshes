@@ -143,16 +143,15 @@ bool intersectTriangle(const Ray& ray, const Triangle& triangle, const std::vect
 }
 
 
-Vec4f perspectiveDivide(Vec4f& v){
+Vec4f perspectiveDivide(const Vec4f& v){
     Vec4f vector4;
     float w = v.vector[3];
-    if (w < 1e-15f) {return vector4;}
+    if (std::fabs(w) < 1e-15f) {return vector4;}
     vector4.vector[0] = v.vector[0]/w; vector4.vector[1] = v.vector[1]/w; vector4.vector[2] = v.vector[2]/w; vector4.vector[3] = v.vector[3]/w;
     return vector4;
 }
 
-Vec3f computeBarycentric(float x, float y, const Triangle& triangle, const std::vector<Vec3f>& vertices, float &alpha, float &beta, float &gamma){
-    Vec3f vector;
+void computeBarycentric(float x, float y, const Triangle& triangle, const std::vector<Vec3f>& vertices, float &alpha, float &beta, float &gamma){
     
     float x1 = vertices[triangle.v0].x;
     float x2 = vertices[triangle.v1].x;
@@ -164,15 +163,13 @@ Vec3f computeBarycentric(float x, float y, const Triangle& triangle, const std::
     float det = (x1 - x3) * (y2 - y3) - (x2 - x3) * (y1 - y3);
     
     if(std::fabs(det) < 1e-15f){
-        vector.x = 0.0f; vector.y = 0.0f; vector.z = 0.0f;
-        return vector;
+        alpha = -1; beta = -1; gamma = -1;
+        return;
     }
 
     alpha = ((y2 - y3) * (x - x3) + (x3 - x2) * (y - y3))/det;
     beta = ((y3 - y1) * (x - x3) + (x1 - x3) * (y - y3))/det;
     gamma = 1 - alpha - beta;
-    vector.x = alpha; vector.y = beta; vector.z = gamma;
-    return vector;
 }
 
 float interpolateThatHoe(float f0, float f1, float interpolationParameter){
@@ -207,8 +204,8 @@ Matrix4x4 buildPerspectiveMatrix(const Camera& camera){
     Matrix4x4 Mper;
     /*
     * uncomment when new scene_io is ready
-    Mper.matrix[0][0] = 2 * n/(camera.r - camera.l);
-    Mper.matrix[1][1] = 2 * n/(camera.t - camera.b);
+    Mper.matrix[0][0] = 2 * camera.n/(camera.r - camera.l);
+    Mper.matrix[1][1] = 2 * camera.n/(camera.t - camera.b);
     Mper.matrix[2][2] = -(camera.f + camera.n)/(camera.f - camera.n);
     Mper.matrix[0][2] = (camera.r + camera.l) / (camera.r - camera.l);
     Mper.matrix[1][2] = (camera.t + camera.b) / (camera.t - camera.b);
@@ -228,11 +225,11 @@ Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float ymin){
     
     Mvp.matrix[0][0] = nx/2;
     Mvp.matrix[1][1] = ny/2;
-    Mvp.matrix[2][2] = 1/2;
-    Mvp.matrix[3][3] = 1;
-    Mvp.matrix[0][3] = (nx - 1) / 2 + xmin;
-    Mvp.matrix[1][3] = (ny - 1) / 2 + ymin;
-    Mvp.matrix[2][3] = 1/2;
+    Mvp.matrix[2][2] = 1.0f/2.0f;
+    Mvp.matrix[3][3] = 1.0f;
+    Mvp.matrix[0][3] = (nx - 1) / 2.0f + xmin;
+    Mvp.matrix[1][3] = (ny - 1) / 2.0f + ymin;
+    Mvp.matrix[2][3] = 1.0f/2.0f;
     */
     return Mvp;
 }

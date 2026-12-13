@@ -88,15 +88,15 @@ Matrix4x4 translateThatHoe(float tx, float ty, float tz);
 
 Matrix4x4 scaleThatHoe(float sx, float sy, float sz);
 
-Matrix4x4 operator*(Matrix4x4 M1, Matrix4x4 M2);
+Matrix4x4 operator*(const Matrix4x4& M1, const Matrix4x4& M2);
 
 Vec4f normalize(const Vec4f& v);
 
 Vec4f multiplyVec4(const Matrix4x4& M1, const Vec4f& v);
 
-Vec4f perspectiveDivide(Vec4f& v);
+Vec4f perspectiveDivide(const Vec4f& v);
 
-Vec3f computeBarycentric(float x, float y, const Triangle& triangle, const std::vector<Vec3f>& vertices, float &alpha, float &beta, float &gamma);
+void computeBarycentric(float x, float y, const Triangle& triangle, const std::vector<Vec3f>& vertices, float &alpha, float &beta, float &gamma);
 
 float interpolateThatHoe(float f0, float f1, float interpolationParameter);
 
