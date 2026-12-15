@@ -49,6 +49,11 @@ RasterVertex lerpVertex(const RasterVertex& a, const RasterVertex& b, float t)
     return out;
 }
 
+float edgeFunc(float xa, float ya, float xb, float yb, float x, float y)
+{
+    return (xa - xb) * y + (ya - yb) * x + xa * yb - xb * ya;
+}
+
 Framebuffer::Framebuffer(int width, int height, const Vec3i& backgroundColor)
     : colorBuffer((long)width * height),
       depthBuffer((long)width * height)
@@ -201,4 +206,39 @@ void clipAndDrawEdge(Framebuffer& fb, RasterVertex v0, RasterVertex v1, const Ma
     v1.pos = multiplyVec4(viewport, v1.pos);
 
     drawLine(fb, v0, v1);
+}
+
+void rasterizeTriangle(Framebuffer& fb, const RasterVertex& v0, const RasterVertex& v1, const RasterVertex& v2)
+{
+    float x0 = v0.pos.vector[0]; float y0 = v0.pos.vector[1]; float z0 = v0.pos.vector[2];
+    float x1 = v1.pos.vector[0]; float y1 = v1.pos.vector[1]; float z1 = v1.pos.vector[2];
+    float x2 = v2.pos.vector[0]; float y2 = v2.pos.vector[1]; float z2 = v2.pos.vector[2];
+
+    float area = edgeFunc(x1, y1, x2, y2, x0, y0);
+    if(area <= 0) return; // collinear triangle
+    float invArea = 1 / area;
+
+    int minX = max(0, (int)(floor(min({x0, x1, x2}))));
+    int maxX = min(fb.getWidth() - 1, (int)(ceil(max({x0, x1, x2}))));
+    int minY = max(0, (int)(floor(min({y0, y1, y2}))));
+    int maxY = min(fb.getHeight() - 1, (int)(ceil(max({y0, y1, y2}))));
+
+    for(int y = minY; y <= maxY; y++)
+    {
+        float py = (float)(y);
+        for(int x = minX; x <= maxX; x++)
+        {
+            float px = (float)(x);
+
+            float alpha = edgeFunc(x1, y1, x2, y2, px, py) * invArea;
+            float beta  = edgeFunc(x2, y2, x0, y0, px, py) * invArea;
+            float gamma = 1.0f - alpha - beta;
+
+            if (alpha >= 0.0f && beta >= 0.0f && gamma >= 0.0f) {
+                float z = alpha * z0 + beta * z1 + gamma * z2;
+                Vec3f color = alpha * v0.color + beta * v1.color + gamma * v2.color;
+                fb.setPixel(x, y, z, color);
+            }
+        }
+    }
 }
