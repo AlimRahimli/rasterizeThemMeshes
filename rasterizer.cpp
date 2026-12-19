@@ -240,7 +240,7 @@ void rasterizeTriangle(Framebuffer& fb, const RasterVertex& v0, const RasterVert
             float beta  = edgeFunc(x2, y2, x0, y0, px, py) * invArea;
             float gamma = 1.0f - alpha - beta;
 
-            if (alpha >= 0.0f && beta >= 0.0f && gamma >= 0.0f) {
+            if (alpha >= -1e-12f && beta >= -1e-12f && gamma >= -1e-12f) {
                 float z = alpha * z0 + beta * z1 + gamma * z2;
                 Vec3f color = alpha * v0.color + beta * v1.color + gamma * v2.color;
                 fb.setPixel(x, y, z, color);
