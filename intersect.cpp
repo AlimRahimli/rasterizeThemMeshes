@@ -1,8 +1,11 @@
-#include "scene_io.h"
+
+///#include "scene_io.h"
 #include "raytracer.hpp"
+#include "scene_io_2.h"
 
 #include <cmath>
 #include <iostream>
+#include <vector>
 
 void preprocessScene(Scene& scene){
     for (Cylinder& cylinder : scene.cylinders){
@@ -276,6 +279,54 @@ Matrix4x4 buildViewingMatrix(const Camera& camera){
     cameraMatrix = translateThatHoe(-1.0f * camera.position.x,-1.0f * camera.position.y,-1.0f * camera.position.z) * cameraMatrix;
     cameraMatrix = intermediateMatrix * cameraMatrix;
     return cameraMatrix;
+}
+
+Matrix4x4 buildModelingMatrix(const Scene& scene, const Instance& instance){
+    Matrix4x4 modelingMatrix;
+    for (int i = 0; i < 4; i++){
+        modelingMatrix.matrix[i][i] = 1;
+    }
+
+    for (const auto& transformation : instance.transformations){
+        if(transformation.type == TransformType::Translation){
+            float tx = scene.translations[transformation.id].tx;
+            float ty = scene.translations[transformation.id].ty;
+            float tz = scene.translations[transformation.id].tz;
+            modelingMatrix = translateThatHoe(tx, ty, tz) * modelingMatrix;
+        } else if(transformation.type == TransformType::Scaling){
+            float sx = scene.scalings[transformation.id].sx;
+            float sy = scene.scalings[transformation.id].sy;
+            float sz = scene.scalings[transformation.id].sz;
+            modelingMatrix = scaleThatHoe(sx, sy, sz) * modelingMatrix;
+        }else if(transformation.type == TransformType::Rotation){
+            float degrees = scene.rotations[transformation.id].angle;
+            Vec3f axis = scene.rotations[transformation.id].axis;
+            modelingMatrix = rotateThatHoe(degrees, axis) * modelingMatrix;
+        }else{
+            continue;
+        }
+    }
+    
+    return modelingMatrix;
+}
+/*vertices in camera space*/
+bool isBackfacing(const Vec3f& v0, const Vec3f& v1, const Vec3f& v2, const Camera& camera){
+    Vec3f normal = cross((v1-v0), (v2-v0));
+    Vec3f v;
+
+    if(camera.isPerspective){
+        v.x = (v0.x + v1.x + v2.x)/3.0f;
+        v.y = (v0.y + v1.y + v2.y)/3.0f;
+        v.z = (v0.z + v1.z + v2.z)/3.0f;
+    }else{
+        v.x = 0.0f; v.y = 0.0f; v.z = -1.0f;
+    }
+
+    if(dot(normal, v) <= 0.0f){
+        return false;
+    }else{
+        return true;
+    }
 }
 
 bool intersectCylinder(const Ray& ray, const Cylinder& cylinder, const std::vector<Vec3f>& vertices, HitRecord& hitRecord){

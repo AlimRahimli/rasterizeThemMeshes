@@ -115,4 +115,8 @@ float interpolateTriangleDepth(float alpha, float beta, float gamma, const Trian
 Vec3f interpolateTriangleColor(float alpha, float beta, float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices);
 
 Matrix4x4 buildViewingMatrix(const Camera& camera);
+
+Matrix4x4 buildModelingMatrix(const Scene& scene, const Instance& instance);
+
+bool isBackfacing(const Vec3f& v0, const Vec3f& v1, const Vec3f& v2, const Camera& camera);
 #endif
