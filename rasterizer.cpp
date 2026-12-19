@@ -56,7 +56,7 @@ RasterVertex lerpVertex(const RasterVertex& a, const RasterVertex& b, float t)
 
 float edgeFunc(float xa, float ya, float xb, float yb, float x, float y)
 {
-    return (xa - xb) * y + (yb - ya) * x + xa * yb - xb * ya;
+    return (xa - xb) * y + (yb - ya) * x - xa * yb + xb * ya;
 }
 
 Framebuffer::Framebuffer(int width, int height, const Vec3i& backgroundColor)
