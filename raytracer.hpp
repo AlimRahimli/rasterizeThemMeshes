@@ -88,6 +88,8 @@ Matrix4x4 translateThatHoe(float tx, float ty, float tz);
 
 Matrix4x4 scaleThatHoe(float sx, float sy, float sz);
 
+Matrix4x4 rotateThatHoe(float degrees, Vec3f axis);
+
 Matrix4x4 operator*(const Matrix4x4& M1, const Matrix4x4& M2);
 
 Vec4f normalize(const Vec4f& v);
@@ -108,7 +110,9 @@ Matrix4x4 buildPerspectiveMatrix(const Camera& camera);
 
 Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float ymin);
 
-float interpolateTriangleDepth(const float alpha, const float beta, const float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices);
+float interpolateTriangleDepth(float alpha, float beta, float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices);
 
-Vec3f interpolateTriangleColor(const float alpha, const float beta, const float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices);
+Vec3f interpolateTriangleColor(float alpha, float beta, float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices);
+
+Matrix4x4 buildViewingMatrix(const Camera& camera);
 #endif

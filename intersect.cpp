@@ -176,11 +176,11 @@ float interpolateThatHoe(float f0, float f1, float interpolationParameter){
     return (1 - interpolationParameter) * f0 + interpolationParameter * f1;
 }
 
-float interpolateTriangleDepth(const float alpha, const float beta, const float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices){
+float interpolateTriangleDepth(float alpha, float beta, float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices){
     return 0.0f; ///alpha * vertices[triangle.v0].z + beta * vertices[triangle.v1].z + gamma * vertices[triangle.v2].z;
 }
 
-Vec3f interpolateTriangleColor(const float alpha, const float beta, const float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices){
+Vec3f interpolateTriangleColor(float alpha, float beta, float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices){
     Vec3f color;
     ///color.x = alpha * vertices[triangle.v0].color[0] + beta * vertices[triangle.v1].color[0] + gamma * vertices[triangle.v2].color[0];
     ///color.y = alpha * vertices[triangle.v0].color[1] + beta * vertices[triangle.v1].color[1] + gamma * vertices[triangle.v2].color[1];
@@ -243,6 +243,39 @@ Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float ymin){
     Mvp.matrix[2][3] = 1.0f/2.0f;
     */
     return Mvp;
+}
+
+Matrix4x4 buildViewingMatrix(const Camera& camera){
+    Vec3f g = normalize(camera.gaze);
+    Vec3f u = normalize(cross(g, camera.up));
+    Vec3f v = normalize(cross(u, g));
+    Vec3f w = -1 * g;
+
+    Matrix4x4 cameraMatrix;
+    for (int i = 0; i < 4; i++){
+        cameraMatrix.matrix[i][i] = 1;
+    }
+
+    Matrix4x4 intermediateMatrix;
+    for (int i = 0; i < 4; i++){
+        intermediateMatrix.matrix[i][i] = 1;
+    }
+
+    intermediateMatrix.matrix[0][0] = u.x;
+    intermediateMatrix.matrix[0][1] = u.y;
+    intermediateMatrix.matrix[0][2] = u.z;
+
+    intermediateMatrix.matrix[1][0] = v.x;
+    intermediateMatrix.matrix[1][1] = v.y;
+    intermediateMatrix.matrix[1][2] = v.z;
+
+    intermediateMatrix.matrix[2][0] = w.x;
+    intermediateMatrix.matrix[2][1] = w.y;
+    intermediateMatrix.matrix[2][2] = w.z;
+    
+    cameraMatrix = translateThatHoe(-1.0f * camera.position.x,-1.0f * camera.position.y,-1.0f * camera.position.z) * cameraMatrix;
+    cameraMatrix = intermediateMatrix * cameraMatrix;
+    return cameraMatrix;
 }
 
 bool intersectCylinder(const Ray& ray, const Cylinder& cylinder, const std::vector<Vec3f>& vertices, HitRecord& hitRecord){

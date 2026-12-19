@@ -52,6 +52,31 @@ Matrix4x4 scaleThatHoe(float sx, float sy, float sz){
 }
 
 
+Matrix4x4 rotateThatHoe(float degrees, Vec3f axis){
+    Matrix4x4 rotationHoe;
+    rotationHoe.matrix[3][3] = 1.0;
+
+    Vec3f k = normalize(axis);
+    float radians = degrees * 3.141592 / 180;
+    float sin = std::sin(radians);
+    float cos = std::cos(radians);
+    float t = 1 - cos;
+
+    rotationHoe.matrix[0][0] = t * k.x * k.x + cos;
+    rotationHoe.matrix[0][1] = t * k.x * k.y - sin * k.z;
+    rotationHoe.matrix[0][2] = t * k.x * k.z + sin * k.y;
+
+    rotationHoe.matrix[1][0] = t * k.x * k.y + sin * k.z;
+    rotationHoe.matrix[1][1] = t * k.y * k.y + cos;
+    rotationHoe.matrix[1][2] = t * k.y * k.z - sin * k.x;
+    
+    rotationHoe.matrix[2][0] = t * k.x * k.z - sin * k.y;
+    rotationHoe.matrix[2][1] = t * k.y * k.z + sin * k.x;
+    rotationHoe.matrix[2][2] = t * k.z * k.z + cos;
+
+    return rotationHoe;
+}
+
 Matrix4x4 operator*(const Matrix4x4& M1, const Matrix4x4& M2){
     Matrix4x4 result;
 
