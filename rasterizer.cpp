@@ -36,6 +36,8 @@ bool clipTest(float p, float q, float& tE, float& tL)
         if(t < tE) return false;
         if(t < tL) tL = t;
     }
+
+    return true;
 }
 
 RasterVertex lerpVertex(const RasterVertex& a, const RasterVertex& b, float t)
@@ -44,14 +46,14 @@ RasterVertex lerpVertex(const RasterVertex& a, const RasterVertex& b, float t)
     out.pos.vector[0] = a.pos.vector[0] + t * (b.pos.vector[0] - a.pos.vector[0]);
     out.pos.vector[1] = a.pos.vector[1] + t * (b.pos.vector[1] - a.pos.vector[1]);
     out.pos.vector[2] = a.pos.vector[2] + t * (b.pos.vector[2] - a.pos.vector[2]);
-    out.pos.vector[4] = 1.0f;
+    out.pos.vector[3] = 1.0f;
     out.color = (1.0f - t) * a.color + t * b.color;
     return out;
 }
 
 float edgeFunc(float xa, float ya, float xb, float yb, float x, float y)
 {
-    return (xa - xb) * y + (ya - yb) * x + xa * yb - xb * ya;
+    return (xa - xb) * y + (yb - ya) * x + xa * yb - xb * ya;
 }
 
 Framebuffer::Framebuffer(int width, int height, const Vec3i& backgroundColor)
@@ -192,7 +194,7 @@ bool clipLineNDC(RasterVertex& v0, RasterVertex& v1)
 
     if(tE > 0.0f)
         v0 = lerpVertex(org0, org1, tE);
-    if(tL < 0.1f)
+    if(tL < 1.0f)
         v1 = lerpVertex(org0, org1, tL);
 
     return true;
@@ -215,7 +217,7 @@ void rasterizeTriangle(Framebuffer& fb, const RasterVertex& v0, const RasterVert
     float x2 = v2.pos.vector[0]; float y2 = v2.pos.vector[1]; float z2 = v2.pos.vector[2];
 
     float area = edgeFunc(x1, y1, x2, y2, x0, y0);
-    if(area <= 0) return; // collinear triangle
+    if(fabs(area) < 1e-12f) return; // collinear triangle
     float invArea = 1 / area;
 
     int minX = max(0, (int)(floor(min({x0, x1, x2}))));

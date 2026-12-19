@@ -30,4 +30,7 @@ private:
     vector<float> depthBuffer;
 };
 
+void clipAndDrawEdge(Framebuffer& fb, RasterVertex v0, RasterVertex v1, const Matrix4x4& viewport);
+void rasterizeTriangle(Framebuffer& fb, const RasterVertex& v0, const RasterVertex& v1, const RasterVertex& v2);
+
 #endif
