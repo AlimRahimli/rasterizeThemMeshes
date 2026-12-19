@@ -221,7 +221,7 @@ void rasterizeTriangle(Framebuffer& fb, const RasterVertex& v0, const RasterVert
     float x2 = v2.pos.vector[0]; float y2 = v2.pos.vector[1]; float z2 = v2.pos.vector[2];
 
     float area = edgeFunc(x1, y1, x2, y2, x0, y0);
-    if(fabs(area) < 1e-12f) return; // collinear triangle
+    if(fabs(area) < 1e-6f) return; // collinear triangle
     float invArea = 1 / area;
 
     int minX = max(0, (int)(floor(min({x0, x1, x2}))));
@@ -240,7 +240,7 @@ void rasterizeTriangle(Framebuffer& fb, const RasterVertex& v0, const RasterVert
             float beta  = edgeFunc(x2, y2, x0, y0, px, py) * invArea;
             float gamma = 1.0f - alpha - beta;
 
-            if (alpha >= -1e-12f && beta >= -1e-12f && gamma >= -1e-12f) {
+            if (alpha >= -1e-6f && beta >= -1e-6f && gamma >= -1e-6f) {
                 float z = alpha * z0 + beta * z1 + gamma * z2;
                 Vec3f color = alpha * v0.color + beta * v1.color + gamma * v2.color;
                 fb.setPixel(x, y, z, color);
