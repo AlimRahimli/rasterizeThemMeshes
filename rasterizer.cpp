@@ -1,6 +1,7 @@
 #include "rasterizer.hpp"
 #include "scene_io_2.h"
 
+#include <iostream>
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -245,5 +246,96 @@ void rasterizeTriangle(Framebuffer& fb, const RasterVertex& v0, const RasterVert
                 fb.setPixel(x, y, z, color);
             }
         }
+    }
+}
+
+
+
+int main(int argc, char* argv[])
+{
+    if(argc != 2)
+    {
+        std::cout << "Please specify only one (1) scene file." << std::endl;
+        return 0;
+    }
+    
+    Scene scene;
+    //int camNo = 1;
+    loadSceneFromJson(argv[1], scene);
+    
+    for(const Camera& cam : scene.cameras)
+    {
+        Framebuffer framebuffer = Framebuffer(cam.horRes, cam.verRes, scene.backgroundColor);
+        Matrix4x4 M_cam = buildViewingMatrix(cam);
+        Matrix4x4 projection;
+        if(cam.isPerspective){
+            projection = buildPerspectiveMatrix(cam);
+        }else{
+            projection = buildOrthographicMatrix(cam);
+        }
+        Matrix4x4 M_vp = buildViewportMatrix(cam, 0.0f, 0.0f);
+        for(const Instance& inst : scene.instances){
+            Matrix4x4 M_model = buildModelingMatrix(scene, inst);
+            Matrix4x4 M_cam_model = M_cam * M_model;
+            const Mesh& mesh = scene.meshes[inst.meshId];
+            
+            for(const Triangle& tri : mesh.triangles){
+                Vertex v0 = scene.vertices[tri.v0];
+                Vertex v1 = scene.vertices[tri.v1];
+                Vertex v2 = scene.vertices[tri.v2];
+                Vec4f vector0; Vec4f vector1; Vec4f vector2;
+                vector0.vector[0] = scene.vertices[tri.v0].position.x;
+                vector0.vector[1] = scene.vertices[tri.v0].position.y;
+                vector0.vector[2] = scene.vertices[tri.v0].position.z;
+                vector0.vector[3] = 1.0f;
+
+                vector1.vector[0] = scene.vertices[tri.v1].position.x;
+                vector1.vector[1] = scene.vertices[tri.v1].position.y;
+                vector1.vector[2] = scene.vertices[tri.v1].position.z;
+                vector1.vector[3] = 1.0f;
+
+                vector2.vector[0] = scene.vertices[tri.v2].position.x;
+                vector2.vector[1] = scene.vertices[tri.v2].position.y;
+                vector2.vector[2] = scene.vertices[tri.v2].position.z;
+                vector2.vector[3] = 1.0f;
+
+                Vec4f cam0 = multiplyVec4(M_cam_model, vector0);
+                Vec4f cam1 = multiplyVec4(M_cam_model, vector1);
+                Vec4f cam2 = multiplyVec4(M_cam_model, vector2);
+            
+                if (scene.cullingEnabled) {
+                    Vec3f c0 = {cam0.vector[0], cam0.vector[1], cam0.vector[2]};
+                    Vec3f c1 = {cam1.vector[0], cam1.vector[1], cam1.vector[2]};
+                    Vec3f c2 = {cam2.vector[0], cam2.vector[1], cam2.vector[2]};
+                    if (isBackfacing(c0, c1, c2, cam)) {
+                        continue;
+                    }
+                }
+            
+                RasterVertex rv0, rv1, rv2;
+                rv0.pos = perspectiveDivide(multiplyVec4(projection, cam0));
+                rv1.pos = perspectiveDivide(multiplyVec4(projection, cam1));
+                rv2.pos = perspectiveDivide(multiplyVec4(projection, cam2));
+                rv0.color = v0.color;
+                rv1.color = v1.color;
+                rv2.color = v2.color;
+            
+                if (inst.type == RenderMode::Wireframe) {
+                    clipAndDrawEdge(framebuffer, rv0, rv1, M_vp);
+                    clipAndDrawEdge(framebuffer, rv1, rv2, M_vp);
+                    clipAndDrawEdge(framebuffer, rv2, rv0, M_vp);
+                } else {
+                    rv0.pos = multiplyVec4(M_vp, rv0.pos);
+                    rv1.pos = multiplyVec4(M_vp, rv1.pos);
+                    rv2.pos = multiplyVec4(M_vp, rv2.pos);
+                    rasterizeTriangle(framebuffer, rv0, rv1, rv2);
+                }
+
+            }
+        }
+
+        
+
+        framebuffer.writePPM(cam.outputName);
     }
 }
