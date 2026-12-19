@@ -1,9 +1,7 @@
-#include "raytracer.hpp"
+#include "rasterizer.hpp"
 #include <iostream>
 #include <cmath>
 #include <array>
-
-Ray::Ray(Vec3f o, Vec3f d) : origin(o), direction(d) {}
 
 Vec3f normalize(Vec3f v){
     Vec3f vector;

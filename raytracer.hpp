@@ -1,7 +1,7 @@
 #ifndef RAYTRACER_HPP
 #define RAYTRACER_HPP
 
-#include "scene_io.h"
+#include "scene_io_2.h"
 
 struct Ray
 {

@@ -1,4 +1,5 @@
 #include "rasterizer.hpp"
+#include "scene_io_2.h"
 
 #include <algorithm>
 #include <cmath>
@@ -6,6 +7,8 @@
 #include <limits>
 
 using namespace std;
+
+bool Framebuffer::writePPM(const string& filename) const{return ::writePPM(filename, width, height, colorBuffer);}
 
 int clampAndTruncate(float channel)
 {
