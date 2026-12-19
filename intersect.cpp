@@ -176,6 +176,17 @@ float interpolateThatHoe(float f0, float f1, float interpolationParameter){
     return (1 - interpolationParameter) * f0 + interpolationParameter * f1;
 }
 
+float interpolateTriangleDepth(const float alpha, const float beta, const float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices){
+    return 0.0f; ///alpha * vertices[triangle.v0].z + beta * vertices[triangle.v1].z + gamma * vertices[triangle.v2].z;
+}
+
+Vec3f interpolateTriangleColor(const float alpha, const float beta, const float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices){
+    Vec3f color;
+    ///color.x = alpha * vertices[triangle.v0].color[0] + beta * vertices[triangle.v1].color[0] + gamma * vertices[triangle.v2].color[0];
+    ///color.y = alpha * vertices[triangle.v0].color[1] + beta * vertices[triangle.v1].color[1] + gamma * vertices[triangle.v2].color[1];
+    ///color.z = alpha * vertices[triangle.v0].color[2] + beta * vertices[triangle.v1].color[2] + gamma * vertices[triangle.v2].color[2];
+    return color;
+}
 
 Vec3f interpolateThatHoe(const Vec3f& v0, const Vec3f& v1, float interpolationParameter){
     Vec3f vector;

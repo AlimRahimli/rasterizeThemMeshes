@@ -107,4 +107,8 @@ Matrix4x4 buildOrthographicMatrix(const Camera& camera);
 Matrix4x4 buildPerspectiveMatrix(const Camera& camera);
 
 Matrix4x4 buildViewportMatrix(const Camera& camera, float xmin, float ymin);
+
+float interpolateTriangleDepth(const float alpha, const float beta, const float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices);
+
+Vec3f interpolateTriangleColor(const float alpha, const float beta, const float gamma, const Triangle& triangle, const std::vector<Vec3f>& vertices);
 #endif
